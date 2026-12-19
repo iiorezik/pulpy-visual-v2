@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.pulpy.visual.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraMixin",
+    "EntityMixin",
+    "EntityRendererMixin",
+    "LivingEntityRendererMixin",
+    "ClientWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -5,8 +5,10 @@ import com.pulpy.visual.Module;
 import com.pulpy.visual.PulpyVisual;
 import com.pulpy.visual.fx.HitColor;
 import com.pulpy.visual.fx.Palette;
+import com.pulpy.visual.License;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
@@ -21,6 +23,7 @@ public class PulpyScreen extends Screen {
     private boolean wasL, wasR, primed;
     private long lastNs = System.nanoTime();
     private float ease = 0f;
+    private TextFieldWidget keyField;
 
     public PulpyScreen() {
         super(Text.literal("Pulpy Visual"));
@@ -29,6 +32,15 @@ public class PulpyScreen extends Screen {
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    @Override
+    protected void init() {
+        keyField = new TextFieldWidget(textRenderer, width / 2 - 110, 0, 220, 18, Text.literal("Ключ"));
+        keyField.setMaxLength(32);
+        keyField.setPlaceholder(Text.literal("Ключ из личного кабинета: PULPY-XXXX-XXXX-XXXX"));
+        keyField.setText(License.key());
+        addSelectableChild(keyField);
     }
 
     @Override
@@ -91,6 +103,28 @@ public class PulpyScreen extends Screen {
             if (xr > xri) c.fill(xri, y + row, xr, y + row + 1, border);
             c.fill(xli, y + row, xri, y + row + 1, bg);
         }
+    }
+
+    private String licenseLine() {
+        return switch (License.status()) {
+            case OK_MONTH -> "Подписка активна (месяц)";
+            case OK_LIFETIME -> "Подписка активна (навсегда)";
+            case CHECKING -> "Проверяем ключ…";
+            case NO_KEY -> "Вставь ключ из личного кабинета на сайте и нажми «Войти»";
+            case EXPIRED -> "Подписка не активна — оформи её на сайте";
+            case OTHER_DEVICE -> "Ключ уже активирован на другом устройстве";
+            case ERROR -> License.message().isBlank() ? "Не удалось проверить ключ" : License.message();
+            default -> "";
+        };
+    }
+
+    private int licenseColor() {
+        return switch (License.status()) {
+            case OK_MONTH, OK_LIFETIME -> 0xFF8FD98F;
+            case CHECKING -> 0xFF9A9A9A;
+            case NO_KEY -> 0xFFE0C068;
+            default -> 0xFFE07A7A;
+        };
     }
 
     private String trim(String s, int maxW) {
@@ -171,10 +205,28 @@ public class PulpyScreen extends Screen {
         wasL = l;
         wasR = r;
 
+        // ключ лицензии
+        int lbY = py + 42, actW = 70, actH = 18;
+        keyField.setX(px + 16);
+        keyField.setY(lbY);
+        keyField.setWidth(pw - 16 - 16 - actW - 6);
+        keyField.setHeight(actH);
+        keyField.render(c, mx, my, 0f);
+
+        int bx = px + pw - 16 - actW, by = lbY;
+        boolean actHover = mx >= bx && mx < bx + actW && my >= by && my < by + actH;
+        rrect(c, bx, by, actW, actH, 5, col(actHover ? 0x30FFFFFF : 0x1CFFFFFF), col(0x55FFFFFF));
+        String actLbl = "Войти";
+        c.drawText(textRenderer, actLbl, bx + (actW - textRenderer.getWidth(actLbl)) / 2, by + 5, tcol(0xFFFFFFFF), false);
+        if (actHover && clickL) License.setKey(keyField.getText());
+
+        String stLine = licenseLine();
+        c.drawText(textRenderer, trim(stLine, pw - 32), px + 16, lbY + actH + 4, tcol(licenseColor()), false);
+
         // карточки
         Module[] mods = Module.values();
         int rows = (mods.length + cols - 1) / cols, gap = 6;
-        int top = py + 46, bottom = py + ph - 26;
+        int top = py + 46 + actH + 20, bottom = py + ph - 26;
         int ch = Math.max(18, Math.min(36, (bottom - top - gap * (rows - 1)) / rows));
         int cw = (pw - 24 - 8 * (cols - 1)) / cols;
 

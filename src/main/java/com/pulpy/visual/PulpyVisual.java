@@ -25,6 +25,7 @@ public class PulpyVisual implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        License.load();
         register("tick", () -> ClientTickEvents.END_CLIENT_TICK.register(this::tick));
         register("hud", () -> HudRenderCallback.EVENT.register((ctx, tc) -> hud(ctx)));
         register("world", () -> WorldRenderEvents.AFTER_TRANSLUCENT.register(this::world));
@@ -47,6 +48,7 @@ public class PulpyVisual implements ClientModInitializer {
     // ---------- тик ----------
     private void tick(MinecraftClient mc) {
         Safe.run("menu-key", () -> menuKey(mc));
+        Safe.run("license", License::tick);
         Safe.run(Module.FREELOOK, () -> Freelook.tick(mc));
         if (mc.player == null || mc.world == null) return;
         Safe.run(Module.FULLBRIGHT, () -> Fullbright.tick(mc));

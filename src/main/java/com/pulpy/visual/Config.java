@@ -35,7 +35,7 @@ public final class Config {
 
     /** Включён и работает. */
     public static boolean on(Module m) {
-        return raw(m) && !BROKEN.contains(m);
+        return raw(m) && !BROKEN.contains(m) && License.allowed();
     }
 
     public static boolean broken(Module m) {

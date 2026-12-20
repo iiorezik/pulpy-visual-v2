@@ -24,6 +24,7 @@ public class PulpyScreen extends Screen {
     private long lastNs = System.nanoTime();
     private float ease = 0f;
     private TextFieldWidget keyField;
+    private boolean showKey = false;
 
     public PulpyScreen() {
         super(Text.literal("Pulpy Visual"));
@@ -207,19 +208,40 @@ public class PulpyScreen extends Screen {
         wasR = r;
 
         // ключ лицензии
-        int lbY = py + 42, actW = 70, actH = 18;
+        int lbY = py + 42, actW = 70, actH = 18, eyeW = 62, gap6 = 6;
+        int fieldW = pw - 16 - 16 - actW - eyeW - gap6 * 2;
         keyField.setX(px + 16);
         keyField.setY(lbY);
-        keyField.setWidth(pw - 16 - 16 - actW - 6);
+        keyField.setWidth(fieldW);
         keyField.setHeight(actH);
-        keyField.render(c, mx, my, 0f);
+
+        // Поле рисуем сами (не вызываем keyField.render), чтобы можно было прятать ключ точками —
+        // поэтому ввод с клавиатуры и фокус у keyField работают как обычно, просто текст не видно.
+        boolean fieldFocused = keyField.isFocused();
+        rrect(c, px + 16, lbY, fieldW, actH, 5, col(fieldFocused ? 0x30FFFFFF : 0x1CFFFFFF), col(fieldFocused ? 0xAAFFFFFF : 0x55FFFFFF));
+        String real = keyField.getText();
+        String shown = real.isEmpty() ? "" : (showKey ? real : "•".repeat(real.length()));
+        if (shown.isEmpty() && !fieldFocused) {
+            c.drawText(textRenderer, "PULPY-XXXX-XXXX-XXXX", px + 22, lbY + 5, tcol(0xFF6F6F6F), false);
+        } else {
+            boolean cursorOn = (System.currentTimeMillis() / 500) % 2 == 0;
+            String withCursor = fieldFocused && cursorOn ? shown + "_" : shown;
+            c.drawText(textRenderer, trim(withCursor, fieldW - 10), px + 22, lbY + 5, tcol(0xFFFFFFFF), false);
+        }
+
+        int ex = px + 16 + fieldW + gap6, ey = lbY;
+        boolean eyeHover = mx >= ex && mx < ex + eyeW && my >= ey && my < ey + actH;
+        rrect(c, ex, ey, eyeW, actH, 5, col(eyeHover ? 0x30FFFFFF : 0x1CFFFFFF), col(0x55FFFFFF));
+        String eyeLbl = showKey ? "Скрыть" : "Показать";
+        c.drawText(textRenderer, eyeLbl, ex + (eyeW - textRenderer.getWidth(eyeLbl)) / 2, ey + 5, tcol(0xFFFFFFFF), false);
+        if (eyeHover && clickL) showKey = !showKey;
 
         int bx = px + pw - 16 - actW, by = lbY;
         boolean actHover = mx >= bx && mx < bx + actW && my >= by && my < by + actH;
         rrect(c, bx, by, actW, actH, 5, col(actHover ? 0x30FFFFFF : 0x1CFFFFFF), col(0x55FFFFFF));
         String actLbl = "Войти";
         c.drawText(textRenderer, actLbl, bx + (actW - textRenderer.getWidth(actLbl)) / 2, by + 5, tcol(0xFFFFFFFF), false);
-        if (actHover && clickL) License.setKey(keyField.getText());
+        if (actHover && clickL) { License.setKey(keyField.getText()); showKey = false; }
 
         String stLine = licenseLine();
         c.drawText(textRenderer, trim(stLine, pw - 32), px + 16, lbY + actH + 4, tcol(licenseColor()), false);

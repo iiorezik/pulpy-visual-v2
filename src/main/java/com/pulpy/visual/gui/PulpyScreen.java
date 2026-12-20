@@ -139,7 +139,7 @@ public class PulpyScreen extends Screen {
             case BLOCK_OVERLAY -> "Режим: " + new String[]{"обводка", "заливка", "оба"}[Math.floorMod(Config.overlayMode, 3)] + " (ПКМ)";
             case CUSTOM_SUN -> "Цвет: " + Palette.NAMES[Math.floorMod(Config.sunColor, 5)] + " (ПКМ)";
             case CUSTOM_SKY -> "Цвет: " + Palette.NAMES[Math.floorMod(Config.skyColor, 5)] + " (ПКМ)";
-            case PLAYER_MODEL -> "Модель: " + (Config.playerModelIndex == 0 ? "Among Us" : "Мясник") + " (ПКМ)";
+            case PLAYER_MODEL -> "Модель: " + new String[]{"Among Us", "Мясник", "Толстяк"}[Math.floorMod(Config.playerModelIndex, 3)] + " (ПКМ)";
             default -> m.desc;
         };
     }

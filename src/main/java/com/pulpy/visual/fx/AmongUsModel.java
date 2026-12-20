@@ -24,7 +24,7 @@ public final class AmongUsModel {
     }
 
     public static void render(Frame f) {
-        if (!Config.on(Module.PLAYER_MODEL)) return;
+        if (!Config.on(Module.PLAYER_MODEL) || Config.playerModelIndex != 0) return;
         if (f.mc().options.getPerspective().isFirstPerson()) return;
 
         ClientPlayerEntity p = f.mc().player;

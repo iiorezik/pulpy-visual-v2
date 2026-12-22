@@ -21,7 +21,7 @@ public final class Config {
     public static int hitColor = 0;
     public static int overlayMode = 2; // 0 обводка, 1 заливка, 2 оба
     public static int sunColor = 0, skyColor = 0;
-    public static int playerModelIndex = 0; // 0 Among Us, 1 Мясник, 2 Толстяк
+    public static int playerModelIndex = 0; // 0 Among Us, 1 Мясник, 2 Толстяк, 3 Мепо
 
     private Config() {}
 
@@ -57,7 +57,7 @@ public final class Config {
         else if (m == Module.BLOCK_OVERLAY) overlayMode = (overlayMode + 1) % 3;
         else if (m == Module.CUSTOM_SUN) sunColor = (sunColor + 1) % 5;
         else if (m == Module.CUSTOM_SKY) skyColor = (skyColor + 1) % 5;
-        else if (m == Module.PLAYER_MODEL) playerModelIndex = (playerModelIndex + 1) % 3;
+        else if (m == Module.PLAYER_MODEL) playerModelIndex = (playerModelIndex + 1) % 4;
         else return;
         save();
     }
@@ -74,7 +74,7 @@ public final class Config {
             if (o.has("overlayMode")) overlayMode = Math.floorMod(o.get("overlayMode").getAsInt(), 3);
             if (o.has("sunColor")) sunColor = Math.floorMod(o.get("sunColor").getAsInt(), 5);
             if (o.has("skyColor")) skyColor = Math.floorMod(o.get("skyColor").getAsInt(), 5);
-            if (o.has("playerModelIndex")) playerModelIndex = Math.floorMod(o.get("playerModelIndex").getAsInt(), 3);
+            if (o.has("playerModelIndex")) playerModelIndex = Math.floorMod(o.get("playerModelIndex").getAsInt(), 4);
         } catch (Throwable t) {
             PulpyVisual.LOG.warn("Не удалось прочитать конфиг, используются значения по умолчанию", t);
         }

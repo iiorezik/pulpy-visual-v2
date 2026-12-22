@@ -97,6 +97,7 @@ public class PulpyVisual implements ClientModInitializer {
             Safe.run(Module.PLAYER_MODEL, () -> AmongUsModel.render(f));
             Safe.run(Module.PLAYER_MODEL, () -> ButcherModel.render(f));
             Safe.run(Module.PLAYER_MODEL, () -> FatGuyModel.render(f));
+            Safe.run(Module.PLAYER_MODEL, () -> MepoModel.render(f));
             Safe.run(Module.CHINA_HAT, () -> ChinaHat.render(f));
             Safe.run(Module.NIMBUS, () -> Nimbus.render(f));
             Safe.run(Module.KILL_EFFECT, () -> KillEffect.render(f));
